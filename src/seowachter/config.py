@@ -23,6 +23,9 @@ class ClientConfig:
     consultant: str = ""
     consultant_email: str = ""
     sheet_id: str = ""
+    sheet_tab_id: str = ""        # gid van het tabblad dat de consultant opgaf; leeg = tabblad "Acties"
+    intern_sheet_id: str = ""     # intern werkbestand (Te beoordelen + geheugen); leeg = in de klantsheet
+    slack_channel_id: str = ""    # kanaal voor de Follo Slack-bot
     mode: str = "review"
     auto_publish: list[str] = field(default_factory=list)
     gsc_property: str = ""

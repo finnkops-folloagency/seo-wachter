@@ -43,3 +43,17 @@ def build_message(cfg: ClientConfig, events: list[Event], errors: list[str]) -> 
 def send(webhook: str, text: str) -> None:
     r = requests.post(webhook, json={"text": text}, timeout=15)
     r.raise_for_status()
+
+
+def send_bot(token: str, channel_id: str, text: str) -> None:
+    """Eén Follo Slack-bot voor alle klanten; de wizard bewaart alleen het kanaal-ID."""
+    r = requests.post(
+        "https://slack.com/api/chat.postMessage",
+        headers={"Authorization": f"Bearer {token}"},
+        json={"channel": channel_id, "text": text, "unfurl_links": False},
+        timeout=15,
+    )
+    r.raise_for_status()
+    body = r.json()
+    if not body.get("ok"):
+        raise RuntimeError(f"Slack: {body.get('error')}")

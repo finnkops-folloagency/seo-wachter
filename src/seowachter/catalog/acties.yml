@@ -76,7 +76,7 @@ sitemap_daling:
 sitemap_niet_200:
   titel: Haal {n} niet-werkende of doorgestuurde URL's uit de sitemap
   waarom: De sitemap bevat URL's die een foutmelding of een doorverwijzing geven. Google verspilt daar crawlbudget aan en vertrouwt de sitemap minder.
-  actie: Neem alleen URL's op die een 200 teruggeven. Zie de voorbeeld-URL's; de volledige lijst staat in het tabblad Details.
+  actie: Neem alleen URL's op die een 200 teruggeven. Zie de voorbeeld-URL's; de volledige lijst staat in het tabblad SEO-wachter details.
   wie: Developer
   ernst: Middel
 
@@ -147,7 +147,7 @@ pagina_traag:
 gsc_niet_geindexeerd:
   titel: Zorg dat {n} belangrijke pagina's weer in Google staan
   waarom: Volgens Google Search Console staan deze pagina's niet (meer) in de index. Ze kunnen dan niet gevonden worden.
-  actie: Follo analyseert de oorzaak per pagina; de reden van Google staat in het tabblad Details.
+  actie: Follo analyseert de oorzaak per pagina; de reden van Google staat in het tabblad SEO-wachter details.
   wie: Follo
   ernst: Hoog
 

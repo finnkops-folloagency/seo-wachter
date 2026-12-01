@@ -36,11 +36,20 @@ class FakeSheets:
     def sheets_put(self, sid, rng, values):
         tab = self._tab(rng)
         rows = self.tabs[tab]
-        start = int(re.search(r"!A(\d+)", rng).group(1)) - 1
+        m = re.search(r"!([A-Z]+)(\d+)", rng)
+        col = 0
+        for ch in m.group(1):
+            col = col * 26 + (ord(ch) - 64)
+        col -= 1
+        start = int(m.group(2)) - 1
         while len(rows) < start + len(values):
             rows.append([])
         for i, v in enumerate(values):
-            rows[start + i] = [str(x) for x in v]
+            row = list(rows[start + i])
+            while len(row) < col:
+                row.append("")
+            row[col:col + len(v)] = [str(x) for x in v]
+            rows[start + i] = row
 
     def sheets_clear(self, sid, rng):
         tab = self._tab(rng)
@@ -59,7 +68,7 @@ def test_sheet_end_to_end(site):
     site.page("/categorie", status=404)
     ws = SheetWorkspace(g, "abc")
     run_client(cfg, ws, SheetState(ws), today=day, fetcher=Fetcher(delay=0, timeout=5))
-    assert {"Acties", "Te beoordelen", "Details", "_Geheugen"} <= set(g.tabs)
+    assert {"Acties", "Te beoordelen", "SEO-wachter details", "_Geheugen"} <= set(g.tabs)
     assert "_Geheugen" in g.hidden
     assert g.tabs["Acties"][1][2].startswith("Herstel 1 belangrijke")
 

@@ -1,0 +1,30 @@
+name: Koppelcheck nieuwe klanten
+
+# Elk uur: controleert alleen klanten waarvan nog niet alles OK is, zodat een consultant
+# na de onboarding binnen het uur in de wizard ziet of alle toegang klopt.
+on:
+  schedule:
+    - cron: "41 6-18 * * 1-5"
+  workflow_dispatch:
+
+concurrency:
+  group: koppelcheck
+  cancel-in-progress: true
+
+jobs:
+  koppelcheck:
+    if: vars.REGISTER_SHEET_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install .
+      - name: Koppelingen controleren
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          REGISTER_SHEET_ID: ${{ vars.REGISTER_SHEET_ID }}
+        run: seowachter koppelcheck

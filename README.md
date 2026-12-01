@@ -36,14 +36,32 @@ Dagelijkse technische SEO-controle per klant. De wachter vervangt geen Ahrefs of
   - sitemaps die niet meer gelezen worden.
 - **GA4:** tracking-uitval. Pas alarm als twee dagen op rij ver onder het normale niveau van dezelfde weekdag liggen, om valse alarmen door verwerkingsvertraging te voorkomen.
 
-## De sheet van de klant
+## Hoe consultants ermee werken
 
-| Tabblad | Voor wie | Wat |
+Consultants komen nooit in GitHub. Ze gebruiken alleen de wizard **SEO-wachter instellen** (een Claude-artifact, map `wizard/`).
+
+1. **Klant aanmelden (eenmalig, circa 5 minuten).** De wizard gebruikt de Google- en Slack-koppelingen van de consultant om:
+   - de Search Console- en GA4-properties te tonen waar hij al toegang toe heeft;
+   - het tabblad in de klantsheet te controleren, of een nieuw tabblad aan te maken;
+   - een intern werkbestand aan te maken en beide bestanden te delen met de wachter;
+   - de klant in het register te zetten.
+
+   Eén stap blijft handwerk: het service account toevoegen in Search Console en GA4. Google biedt daar geen API voor. De wizard geeft het adres met een kopieerknop en een directe link.
+2. **Daarna niets meer.** Elk uur test de wachter de koppelingen van nieuwe klanten. Elke nacht draait de controle. Onder **Mijn klanten** ziet de consultant per klant de koppelstatus, het aantal open acties en wat er te beoordelen is.
+
+De nachtelijke controle gebruikt nooit het account van de consultant. De klant geeft één keer toegang aan het Follo service account, dus alles blijft werken als een consultant vertrekt of de klant overdraagt.
+
+## Waar alles staat
+
+| Bestand | Voor wie | Wat |
 |-|-|-|
-| Acties | klant | één rij per actie; de klant werkt **Status** en **Opmerking** bij |
-| Te beoordelen | consultant | nieuwe acties en interne meldingen; kolom **Besluit**: Doorzetten of Negeren |
-| Details | klant en consultant | alle URL's per actie |
-| _Geheugen | tool (verborgen) | wat de tool onthoudt tussen runs |
+| Klantsheet, tabblad naar keuze | klant | één rij per actie; de klant werkt **Status** en **Opmerking** bij |
+| Klantsheet, tabblad `SEO-wachter details` | klant | alle URL's per actie |
+| Intern werkbestand, `Te beoordelen` | consultant | nieuwe acties en interne meldingen; kolom **Besluit**: Doorzetten of Negeren |
+| Intern werkbestand, `_Geheugen` | tool | wat de tool onthoudt tussen runs |
+| SEO-wachter register | wizard en tool | één rij per klant met instellingen en koppelstatus |
+
+Interne zaken staan bewust in een apart bestand. Een verborgen tabblad in de klantsheet kan de klant gewoon zichtbaar maken. De wachter overschrijft ook nooit een tabblad dat al andere gegevens bevat.
 
 Wat de statussen betekenen:
 
@@ -53,23 +71,22 @@ Wat de statussen betekenen:
 - **Opnieuw open:** het probleem kwam terug.
 - **Geaccepteerd (geen actie):** gezet door de consultant. De tool raakt deze rij nooit meer aan.
 
-## Eenmalige installatie voor Follo
+## Eenmalige installatie (beheerder)
 
-1. **Google Cloud-project** (van Follo, niet van een persoon):
-   1. Zet daarin de **Google Search Console API**, de **Google Analytics Data API** en de **Google Sheets API** aan.
-   2. Maak een **service account** aan en download een JSON-sleutel.
-2. **GitHub:** zet de inhoud van die JSON als repository secret `GOOGLE_SERVICE_ACCOUNT_JSON`. Verwijder de sleutel daarna van je computer.
-3. **Slack:** maak per kanaal een incoming webhook en zet die als secret met een naam die begint met `SLACK_`, bijvoorbeeld `SLACK_WEBHOOK_FOLLO_SEO`.
+1. **Google Cloud-project van Follo:**
+   1. Zet de **Search Console API**, de **Analytics Data API** en de **Sheets API** aan.
+   2. Maak een **service account** aan en download de JSON-sleutel.
+2. **Register:**
+   1. Deel het bestand `SEO-wachter register` als *Bewerker* met het service account.
+   2. Vul het e-mailadres van het service account in op het tabblad `Instellingen`.
+   3. Deel de map `Follo SEO-wachter` als *Bewerker* met de consultants, zodat de wizard daar werkbestanden kan aanmaken.
+3. **GitHub** (Settings, Secrets and variables, Actions):
+   - secret `GOOGLE_SERVICE_ACCOUNT_JSON`: de inhoud van de JSON-sleutel;
+   - variable `REGISTER_SHEET_ID`: het ID van het register;
+   - secret `SLACK_BOT_TOKEN`: het token van de Follo Slack-app met recht `chat:write`. Consultants nodigen de bot uit in hun kanaal.
+4. **Wizard:** deel het artifact *SEO-wachter instellen* met de organisatie. Consultants moeten de Google Sheets-, Google Drive-, Search Console-, Google Analytics- en Slack-connectoren aan hebben staan in Claude.
 
-## Een klant toevoegen (circa 10 minuten)
-
-1. Voeg het e-mailadres van het service account toe:
-   - in **Search Console** als gebruiker met rechten *Beperkt*;
-   - in **GA4** als *Viewer*.
-2. Maak een lege Google Sheet, deel die als *Bewerker* met het service account, en deel hem met de klant.
-3. Kopieer `clients/_voorbeeld.yml` naar `clients/<klant>.yml` en vul het in. Laat `mode: review` staan.
-4. Open een pull request. De tests valideren de config automatisch.
-5. Heeft de klant een firewall of botbescherming (Cloudflare e.d.)? Vraag dan om de user-agent `FolloSEOWachter` te whitelisten. Krijgt de wachter de site niet te zien, dan meldt hij dat intern en stuurt hij niets naar de klant.
+Zolang de variable `REGISTER_SHEET_ID` niet is ingesteld, slaan de workflows zichzelf over.
 
 ## Lokaal proefdraaien
 
@@ -90,7 +107,7 @@ Bij circa 200 klanten wordt de runner verplaatst naar Cloud Run Jobs. Alleen `.g
 
 ## Roadmap
 
-1. **Laag 1 en 2 (dit is gebouwd):** de dagelijkse wachter plus de verificatielus.
+1. **Laag 1 en 2 (dit is gebouwd):** de dagelijkse wachter, de verificatielus, het register en de onboarding-wizard.
 2. **Paginatypes:** de tool herkent zelf de sjablonen (product, categorie, blog) en controleert er een steekproef van, zodat "het sjabloon is kapot" één actie wordt.
 3. **Releases herkennen:** veranderingen in de HTML-structuur van sjablonen herkennen, en de staging-omgeving controleren vóór livegang.
 4. **Impact in euro's:** per actie de klikken uit GSC en de omzet uit GA4 van de getroffen pagina's.
@@ -98,4 +115,4 @@ Bij circa 200 klanten wordt de runner verplaatst naar Cloud Run Jobs. Alleen `.g
 6. **Gerenderd versus ruwe HTML:** voor toppagina's, met een headless browser.
 7. **Koppelingen:** Notion (SEO-project van de klant), tickets bij de developer van de klant, en het blok "deze maand opgelost" in de maandrapportage van FolloEngine.
 8. **Weekoverzicht per consultant:** voor zijn hele portfolio.
-9. **Onboarding-artifact:** een wizard die de klantconfig maakt en een pull request opent.
+9. **Wizard uitbreiden:** klantinstellingen bewerken (vaste pagina's, uitsluitingen) en acties beoordelen vanuit de wizard.

@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEO-wachter instellen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;700&family=DM+Serif+Text&family=Inter:wght@300;400;600&display=swap">
+<style>
+/* VOICE: Follo, zelfverzekerd en kort; een tool voor consultants, geen uitleg-pagina
+   IDEA: een onboarding-kaart die je één keer invult, daarna draait de wachter zelf
+   PICTURE: het resultaat zoals de klant het ziet (actierijen met status) naast de kop
+   COLOUR and TYPE: Follo paars-familie; DM Serif Text kop met .hl, Archivo Bold titels, Inter tekst
+   LAYOUT: paarse kopband, daaronder één rustige formulierkolom en een klantenoverzicht */
+:root{color-scheme:light dark;
+--deep:#1E0032;--purple:#3B0F96;--bright:#784DFF;--soft:#F2EEFF;
+--bg:light-dark(#F5F4F8,#140022);--card:light-dark(#fff,#1E0032);--ink:light-dark(#0b0610,#f4f0ff);
+--muted:light-dark(#4B4753,#bfb6d6);--line:light-dark(#E6E4EC,#3a2556);--field:light-dark(#fff,#2a1145);
+--ok:light-dark(#0f7a55,#6fe3b8);--okbg:light-dark(#e6f7f0,#123d30);--warn:light-dark(#8a3b00,#ffb98a);--warnbg:light-dark(#fff1e6,#43230f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.55 Inter,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+header.band{background:var(--deep);color:#fff}
+.top{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.brand{display:flex;align-items:center;gap:10px;font:300 13px/1 Archivo,sans-serif;letter-spacing:.06em;color:var(--bright);margin-bottom:22px}
+.brand svg{width:22px;height:26px}
+h1{font:400 clamp(32px,4.4vw,50px)/1.06 "DM Serif Text",Georgia,serif;margin:0 0 16px;letter-spacing:-.02em;text-wrap:balance}
+.hl{color:var(--bright)}
+.lead{font-size:17px;color:#d9d0f0;max-width:34em;margin:0}
+.preview{background:#fff;color:#0b0610;border-radius:24px;padding:18px;box-shadow:0 12px 48px rgba(59,15,150,.35)}
+.preview .ph{display:flex;justify-content:space-between;font:700 13px Archivo,sans-serif;color:var(--purple);margin-bottom:10px}
+.preview small{font:300 11px Inter,sans-serif;color:#8B8794}
+.prow{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #E6E4EC;font-size:13.5px}
+.prio{font:700 11px Archivo,sans-serif;border-radius:999px;padding:4px 8px;text-align:center;background:#F2EEFF;color:#3B0F96}
+.prio.k{background:#3B0F96;color:#fff}
+.chip{font:600 11.5px Inter,sans-serif;border-radius:999px;padding:4px 10px;white-space:nowrap;background:#F5F4F8;color:#4B4753}
+.chip.ok{background:var(--okbg);color:var(--ok)}.chip.warn{background:var(--warnbg);color:var(--warn)}
+.preview .chip.ok{background:#e6f7f0;color:#0f7a55}.preview .chip.warn{background:#fff1e6;color:#8a3b00}.preview .chip{background:#F5F4F8;color:#4B4753}
+.tabbar{padding:0 max(5vw,16px)}.tabs{display:flex;gap:8px;margin:0 auto;max-width:1180px;transform:translateY(-50%)}
+.tabs button{font:700 14px Archivo,sans-serif;border:0;border-radius:999px;padding:12px 20px;min-height:44px;cursor:pointer;background:var(--card);color:var(--ink);box-shadow:0 8px 32px rgba(20,8,40,.08)}
+.tabs button[aria-selected=true]{background:var(--bright);color:#fff}
+main{padding:0 max(5vw,16px) 64px}
+.grid{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start}
+.card{background:var(--card);border-radius:24px;padding:clamp(20px,3vw,32px);box-shadow:0 1px 2px rgba(20,8,40,.04),0 8px 32px rgba(20,8,40,.06);margin-bottom:20px}
+.step{display:grid;grid-template-columns:36px minmax(0,1fr);gap:16px}
+.num{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:400 18px "DM Serif Text",serif;background:var(--soft);color:var(--purple)}
+.step.done .num{background:var(--bright);color:#fff}
+h2{font:700 20px/1.2 Archivo,sans-serif;margin:4px 0 4px}
+.sub{color:var(--muted);font-size:15px;margin:0 0 16px}
+label{display:block;font:600 14px Inter,sans-serif;margin:14px 0 6px}
+input,select{width:100%;font:400 16px Inter,sans-serif;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;min-height:46px}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid color-mix(in srgb,var(--bright) 45%,transparent);outline-offset:2px;border-color:var(--bright)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.inline{display:flex;gap:10px;align-items:stretch}.inline input{flex:1}
+.btn{font:700 14px Archivo,sans-serif;border:0;border-radius:999px;padding:12px 22px;min-height:44px;cursor:pointer;background:var(--purple);color:#fff;white-space:nowrap}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.big{background:var(--bright);font-size:16px;padding:15px 28px}
+.btn:disabled{opacity:.5;cursor:default}
+.hint{font-size:13.5px;color:var(--muted);margin:8px 0 0}
+.msg{font-size:14px;border-radius:12px;padding:10px 14px;margin-top:10px;background:var(--soft);color:var(--purple)}
+.msg.ok{background:var(--okbg);color:var(--ok)}.msg.warn{background:var(--warnbg);color:var(--warn)}
+.msg:empty{display:none}
+.copy{display:flex;gap:8px;align-items:center;background:var(--soft);color:var(--deep);border-radius:12px;padding:8px 8px 8px 14px;font:600 14px Inter,sans-serif;margin:8px 0}
+.copy code{flex:1;overflow-wrap:anywhere;font:600 14px Inter,sans-serif}
+.check{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:15px}
+.check input{width:22px;min-height:22px;height:22px;margin-top:2px;accent-color:var(--bright)}
+.check a{color:var(--bright);font-weight:600}
+.seg{display:flex;gap:8px;flex-wrap:wrap}.seg label{margin:0;display:flex;gap:8px;align-items:flex-start;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;flex:1 1 220px;cursor:pointer;font-weight:400}
+.seg input{width:18px;min-height:18px;height:18px;accent-color:var(--bright)}
+.seg b{font-weight:600;display:block}
+.channels{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.channels button{font:600 13px Inter,sans-serif;border:1.5px solid var(--line);background:var(--field);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.channels button[aria-pressed=true]{border-color:var(--bright);background:var(--bright);color:#fff}
+aside .card{position:sticky;top:20px}
+aside h3{font:700 16px Archivo,sans-serif;margin:0 0 10px}
+aside ol{margin:0;padding-left:20px;color:var(--muted);font-size:14.5px}aside li{margin:6px 0}
+.list{display:grid;gap:14px}
+.client{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) auto;gap:16px;align-items:center}
+.client h4{font:700 17px Archivo,sans-serif;margin:0}.client .site{color:var(--muted);font-size:14px}
+.status{display:flex;flex-wrap:wrap;gap:6px}
+.nums{display:flex;gap:18px;font-size:13px;color:var(--muted);margin-top:6px}.nums b{font:400 22px "DM Serif Display","DM Serif Text",serif;color:var(--ink);display:block}
+.acts{display:flex;flex-direction:column;gap:8px}.acts a,.acts button{text-align:center;text-decoration:none}
+.empty{text-align:center;color:var(--muted);padding:32px 0}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.toolbar .check{margin:0}
+.steps-done li{list-style:none;margin:8px 0}
+[hidden]{display:none!important}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}aside .card{position:static}.client{grid-template-columns:minmax(0,1fr)}.acts{flex-direction:row;flex-wrap:wrap}}
+@media(max-width:700px){.top{grid-template-columns:minmax(0,1fr)}.row2{grid-template-columns:minmax(0,1fr)}.inline{flex-direction:column}.tabs{transform:none;padding-top:16px}}
+@media(prefers-reduced-motion:no-preference){.card{animation:fade .35s ease both}@keyframes fade{from{opacity:0}to{opacity:1}}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap top">
+    <div>
+      <div class="brand"><svg viewBox="40 40 185 240" aria-hidden="true"><g fill="#fff"><rect x="106.1" y="159.16" width="53.05" height="53.05"/><path d="M53.05,265.26h53.05v-53.05c-29.3,0-53.05,23.75-53.05,53.05Z"/><path d="M53.05,132.63c0,14.65,11.88,26.53,26.53,26.53h26.53v-53.05h-26.53c-14.65,0-26.53,11.88-26.53,26.53Z"/><path d="M106.1,53.05v53.05h52.92c29.3,0,53.05-23.75,53.05-53.05h-105.97Z"/></g></svg>SEO-wachter</div>
+      <h1>Eén keer instellen, <span class="hl">elke nacht</span> gecontroleerd.</h1>
+      <p class="lead">Koppel een klant aan de SEO-wachter. Daarna controleert hij elke nacht de techniek, zet hij acties in klanttaal in de sheet van de klant en verifieert hij zelf wat er is opgelost.</p>
+    </div>
+    <div class="preview" aria-label="Voorbeeld van de klantsheet">
+      <div class="ph">Zo ziet de klant het <small>voorbeeld</small></div>
+      <div class="prow"><span class="prio k">Kritiek</span><span>Verwijder de noindex van 3 belangrijke pagina's</span><span class="chip warn">Nog niet opgelost</span></div>
+      <div class="prow"><span class="prio">Hoog</span><span>Herstel de XML-sitemap</span><span class="chip">In behandeling</span></div>
+      <div class="prow"><span class="prio">Middel</span><span>Haal 41 doorgestuurde URL's uit de sitemap</span><span class="chip ok">Opgelost (geverifieerd)</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="tabbar"><nav class="tabs" role="tablist">
+  <button role="tab" id="t-new" aria-selected="true">Nieuwe klant</button>
+  <button role="tab" id="t-list" aria-selected="false">Mijn klanten</button>
+</nav></div>
+
+<main>
+<div class="msg warn wrap" id="nomcp" hidden style="margin-bottom:16px">Open deze pagina in Claude om je Google- en Slack-koppelingen te gebruiken.</div>
+
+<section id="v-new" class="grid">
+  <div>
+    <form id="f" novalidate>
+    <div class="card step" id="s1"><div class="num">1</div><div>
+      <h2>Klant</h2><p class="sub">Wie gaan we bewaken?</p>
+      <div class="row2">
+        <div><label for="klant">Klantnaam</label><input id="klant" autocomplete="off" placeholder="Gazonplus"></div>
+        <div><label for="site">Website</label><input id="site" inputmode="url" autocomplete="off" placeholder="https://www.gazonplus.nl"></div>
+      </div>
+      <div class="row2">
+        <div><label for="cons">Consultant</label><input id="cons" autocomplete="name"></div>
+        <div><label for="mail">E-mail consultant</label><input id="mail" type="email" autocomplete="email"></div>
+      </div>
+    </div></div>
+
+    <div class="card step" id="s2"><div class="num">2</div><div>
+      <h2>Search Console en GA4</h2><p class="sub">Kies uit de properties waar jij al toegang toe hebt.</p>
+      <label for="gsc">Search Console-property</label><select id="gsc"><option value="">Laden…</option></select>
+      <div class="msg" id="gscmsg"></div>
+      <label for="ga">GA4-property <span class="hint">(optioneel, voor de tracking-bewaker)</span></label><select id="ga"><option value="">Laden…</option></select>
+      <div class="msg" id="gamsg"></div>
+    </div></div>
+
+    <div class="card step" id="s3"><div class="num">3</div><div>
+      <h2>Klantsheet</h2><p class="sub">Plak de link naar het tabblad waar de acties voor de klant moeten komen. Het tabblad moet leeg zijn.</p>
+      <label for="url">Link naar het tabblad</label>
+      <div class="inline"><input id="url" inputmode="url" placeholder="https://docs.google.com/spreadsheets/d/…/edit#gid=0"><button type="button" class="btn alt" id="chk">Controleren</button></div>
+      <div class="msg" id="sheetmsg"></div>
+      <button type="button" class="btn alt" id="mk" hidden style="margin-top:10px">Maak een nieuw tabblad "SEO-acties"</button>
+    </div></div>
+
+    <div class="card step" id="s4"><div class="num">4</div><div>
+      <h2>Meldingen en modus</h2><p class="sub">Dringende zaken komen in Slack. Op een rustige dag hoor je niets.</p>
+      <label for="sq">Slack-kanaal</label>
+      <div class="inline"><input id="sq" placeholder="bijv. gazonplus of seo-team"><button type="button" class="btn alt" id="sbtn">Zoeken</button></div>
+      <div class="channels" id="chs"></div>
+      <div class="msg" id="slackmsg"></div>
+      <label>Wat mag direct naar de klant?</label>
+      <div class="seg">
+        <label><input type="radio" name="modus" value="review" checked><span><b>Eerst beoordelen</b>Nieuwe acties komen eerst bij jou. Aanbevolen voor de eerste weken.</span></label>
+        <label><input type="radio" name="modus" value="auto"><span><b>Kritiek direct door</b>Site onbereikbaar, robots-blokkade en noindex op de homepage gaan meteen naar de klant.</span></label>
+      </div>
+    </div></div>
+
+    <div class="card step" id="s5"><div class="num">5</div><div>
+      <h2>Toegang voor de SEO-wachter</h2><p class="sub">De wachter gebruikt een eigen Follo-account, nooit dat van jou. Zo blijft alles werken als een collega de klant overneemt.</p>
+      <div id="sabox">
+        <div class="copy"><code id="sa">…</code><button type="button" class="btn" id="cp">Kopieer</button></div>
+        <div class="check"><input type="checkbox" id="c1"><label for="c1" style="margin:0;font-weight:400">Toegevoegd in Search Console als gebruiker met rechten <b>Beperkt</b>. <a id="l1" target="_blank" rel="noopener">Open Gebruikers en rechten</a></label></div>
+        <div class="check"><input type="checkbox" id="c2"><label for="c2" style="margin:0;font-weight:400">Toegevoegd in GA4 als <b>Viewer</b> (Beheer, Toegangsbeheer voor property). <a id="l2" target="_blank" rel="noopener">Open GA4 Beheer</a></label></div>
+        <p class="hint">De klantsheet delen we automatisch met de wachter. De wachter controleert binnen het uur of alle toegang klopt; je ziet dat onder Mijn klanten.</p>
+      </div>
+      <div class="msg warn" id="nosa" hidden>De beheerder heeft het e-mailadres van de wachter nog niet ingesteld. Je kunt de klant al aanmelden; de toegang regel je later.</div>
+    </div></div>
+
+    <div class="card">
+      <button type="submit" class="btn big" id="go">Klant activeren</button>
+      <div class="msg" id="gomsg"></div>
+      <ul class="steps-done" id="prog"></ul>
+    </div>
+    </form>
+  </div>
+  <aside><div class="card">
+    <h3>Wat er daarna gebeurt</h3>
+    <ol>
+      <li>Binnen het uur: de wachter test alle koppelingen.</li>
+      <li>Vannacht: de eerste controle. Acties komen bij jou ter beoordeling.</li>
+      <li>Jij zet goede acties door; de klant ziet ze in zijn sheet.</li>
+      <li>Zet de klant iets op "Gereed voor controle", dan verifieert de wachter het de volgende nacht.</li>
+    </ol>
+  </div></aside>
+</section>
+
+<section id="v-list" hidden>
+  <div class="wrap">
+    <div class="toolbar">
+      <h2>Klanten onder toezicht</h2>
+      <div class="check"><input type="checkbox" id="mine" checked><label for="mine" style="margin:0;font-weight:400">Alleen mijn klanten</label></div>
+    </div>
+    <div class="msg" id="listmsg"></div>
+    <div class="list" id="list"><div class="card empty">Laden…</div></div>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const REG = "1xywUA5CF3k1e6xtr6I8MmtaKYVzJTvrEWQ3ADhrQEyY";
+const S = {sheets:"Google Sheets", drive:"Google Drive", gsc:"Google Search Console - MCP", ga:"Google Analytics - MCP", slack:"Slack"};
+const COLS = ["ID","Klant","Website","Consultant","Consultant e-mail","Search Console","GA4 property","Klantsheet ID","Klanttab ID","Klanttab","Intern werkbestand ID","Slack-kanaal","Slack-kanaal ID","Modus","Direct naar klant","Negeer checks","Uitsluiten","Vaste pagina's","Actief","Aangemaakt","Koppeling Search Console","Koppeling GA4","Koppeling klantsheet","Koppeling website","Laatste koppelcheck","Laatste controle","Open acties","Te beoordelen"];
+const AUTO = "site_onbereikbaar, robots_blokkeert_alles, homepage_noindex";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pay = r => { const p = r && r.payload; return p && p.content && !Array.isArray(p.content) ? p.content : p; };
+let mcp = null, settings = {}, gaProps = [], gscProps = [], rows = [], myEmail = "";
+const st = {sheetId:"", gid:"", tab:"", slackId:"", slackName:""};
+
+function errText(e){
+  const s = e && e.server ? e.server : "deze koppeling";
+  switch (e && e.code){
+    case "server_not_connected": return `Voeg ${s} toe in claude.ai, Instellingen, Connectoren.`;
+    case "needs_reauth": return `Verbind ${s} opnieuw in claude.ai, Instellingen, Connectoren.`;
+    case "selection_required": return `Kies welke ${s}-koppeling deze pagina mag gebruiken.`;
+    case "not_in_manifest": case "approval_required": case "consent_required": return `Geef deze pagina toestemming om ${s} te gebruiken en probeer het opnieuw.`;
+    case "blocked_by_policy": return `${s} is voor jouw account geblokkeerd door de beheerder.`;
+    case "tool_error": return (e.message || "De koppeling gaf een fout.").slice(0, 220);
+    default: return `${s} reageert nu niet. Probeer het zo opnieuw.`;
+  }
+}
+function say(id, text, kind){ const el = $(id); el.textContent = text || ""; el.className = "msg" + (kind ? " " + kind : ""); }
+async function call(server, tool, input){ return pay(await mcp.callTool(server, tool, input)); }
+
+function host(u){ try { return new URL(/^https?:/.test(u) ? u : "https://" + u).hostname.replace(/^www\./, ""); } catch { return ""; } }
+function slug(s){ return s.toLowerCase().normalize("NFKD").replace(/[^\w]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "klant"; }
+
+function fillGsc(){
+  const h = host($("site").value), sel = $("gsc"), cur = sel.value;
+  sel.innerHTML = `<option value="">Kies een property</option>` + gscProps.map(p => `<option>${esc(p)}</option>`).join("");
+  const best = gscProps.find(p => p === "sc-domain:" + h) || gscProps.find(p => h && p.includes(h));
+  sel.value = cur || best || "";
+  updateLinks();
+}
+function fillGa(){
+  const h = host($("site").value).split(".")[0], sel = $("ga"), cur = sel.value;
+  const groups = {};
+  for (const p of gaProps) (groups[p.account] ||= []).push(p);
+  sel.innerHTML = `<option value="">Geen GA4</option>` + Object.entries(groups).map(([a, ps]) =>
+    `<optgroup label="${esc(a)}">${ps.map(p => `<option value="${esc(p.id)}">${esc(p.name)} (${esc(p.id)})</option>`).join("")}</optgroup>`).join("");
+  const best = h && gaProps.find(p => (p.name + " " + p.account).toLowerCase().includes(h));
+  sel.value = cur || (best ? best.id : "");
+  updateLinks();
+}
+function updateLinks(){
+  const g = $("gsc").value, ga = gaProps.find(p => p.id === $("ga").value);
+  $("l1").href = g ? "https://search.google.com/search-console/users?resource_id=" + encodeURIComponent(g) : "https://search.google.com/search-console";
+  $("l2").href = ga ? `https://analytics.google.com/analytics/web/#/a${ga.acct}p${ga.id}/admin` : "https://analytics.google.com/analytics/web/";
+  $("c2").closest(".check").hidden = !ga;
+}
+
+async function loadSources(){
+  try {
+    const p = await call(S.gsc, "list_properties", {});
+    gscProps = (p.properties || []).map(x => x.site_url).sort((a, b) => host(a).localeCompare(host(b)));
+    fillGsc(); say("gscmsg", "");
+  } catch (e) { $("gsc").innerHTML = `<option value="">Niet beschikbaar</option>`; say("gscmsg", errText(e), "warn"); }
+  try {
+    const p = await call(S.ga, "get_account_summaries", {});
+    gaProps = (Array.isArray(p) ? p : []).flatMap(a => (a.property_summaries || []).map(x => ({
+      id: x.property.replace("properties/", ""), name: x.display_name, account: a.display_name, acct: a.account.replace("accounts/", "")})));
+    fillGa(); say("gamsg", "");
+  } catch (e) { $("ga").innerHTML = `<option value="">Geen GA4</option>`; say("gamsg", errText(e), "warn"); }
+}
+
+async function loadSettings(){
+  try {
+    const p = await call(S.sheets, "get_values", {spreadsheetId: REG, range: "Instellingen!A2:B20"});
+    for (const r of p.values || []) settings[r[0]] = r[1] || "";
+  } catch (e) { say("gomsg", "Het register is niet bereikbaar: " + errText(e), "warn"); }
+  const sa = settings.service_account_email || "";
+  $("sa").textContent = sa || "nog niet ingesteld";
+  $("nosa").hidden = !!sa; $("sabox").hidden = !sa;
+}
+
+async function checkSheet(){
+  st.sheetId = st.gid = st.tab = ""; $("mk").hidden = true;
+  const u = $("url").value.trim();
+  const id = (u.match(/\/spreadsheets\/d\/([\w-]+)/) || [])[1];
+  const gid = (u.match(/[#&?]gid=(\d+)/) || [])[1];
+  if (!id) return say("sheetmsg", "Dit is geen link naar een Google Sheet.", "warn");
+  say("sheetmsg", "Controleren…");
+  try {
+    const p = await call(S.sheets, "get_spreadsheet", {spreadsheetId: id, fields: ["properties.title", "sheets.properties.sheetId", "sheets.properties.title"]});
+    st.sheetId = id; st.title = p.properties?.title || "sheet";
+    st.tabs = (p.sheets || []).map(s => s.properties);
+    const tab = gid != null ? st.tabs.find(t => String(t.sheetId) === gid) : null;
+    if (!tab) { $("mk").hidden = false; return say("sheetmsg", `Sheet "${st.title}" gevonden, maar geen tabblad in de link. Maak een nieuw tabblad of plak de link terwijl het tabblad open staat.`, "warn"); }
+    const v = await call(S.sheets, "get_values", {spreadsheetId: id, range: `'${tab.title}'!A1:L4`});
+    const vals = v.values || [];
+    if (vals.length && vals[0][0] !== "ID") { $("mk").hidden = false; return say("sheetmsg", `Tabblad "${tab.title}" bevat al gegevens. De wachter overschrijft dat niet: kies een leeg tabblad of maak een nieuw.`, "warn"); }
+    st.gid = String(tab.sheetId); st.tab = tab.title;
+    say("sheetmsg", `Gereed: "${st.title}", tabblad "${st.tab}".`, "ok");
+  } catch (e) { say("sheetmsg", errText(e), "warn"); }
+}
+
+async function makeTab(){
+  if (!st.sheetId) return;
+  const taken = new Set((st.tabs || []).map(t => t.title));
+  let name = "SEO-acties", i = 2; while (taken.has(name)) name = `SEO-acties ${i++}`;
+  $("mk").disabled = true;
+  try {
+    const p = await call(S.sheets, "update_spreadsheet", {spreadsheetId: st.sheetId, requests: [{addSheet: {properties: {title: name}}}]});
+    const props = p.replies?.[0]?.addSheet?.properties;
+    st.gid = String(props.sheetId); st.tab = name; $("mk").hidden = true;
+    $("url").value = `https://docs.google.com/spreadsheets/d/${st.sheetId}/edit#gid=${st.gid}`;
+    say("sheetmsg", `Tabblad "${name}" aangemaakt in "${st.title}".`, "ok");
+  } catch (e) { say("sheetmsg", errText(e), "warn"); }
+  $("mk").disabled = false;
+}
+
+async function searchSlack(){
+  const q = $("sq").value.trim().replace(/^#/, "");
+  if (!q) return;
+  say("slackmsg", "Zoeken…");
+  try {
+    const p = await call(S.slack, "slack_search_channels", {keywords: [q], natural_language_query: q, limit: 10, response_format: "concise", channel_types: "public_channel,private_channel"});
+    const text = typeof p === "string" ? p : (p.results || JSON.stringify(p));
+    const found = [...text.matchAll(/#([\w.-]+) \(([A-Z0-9]+)\)/g)].map(m => ({name: m[1], id: m[2]}));
+    $("chs").innerHTML = found.map(c => `<button type="button" data-id="${esc(c.id)}" data-name="${esc(c.name)}" aria-pressed="${c.id === st.slackId}">#${esc(c.name)}</button>`).join("");
+    say("slackmsg", found.length ? "Kies een kanaal. Nodig daarna de Follo-bot uit met /invite @SEO-wachter." : "Geen kanalen gevonden.", found.length ? "" : "warn");
+  } catch (e) { say("slackmsg", errText(e), "warn"); }
+}
+
+async function submit(ev){
+  ev.preventDefault();
+  const klant = $("klant").value.trim(), site = $("site").value.trim(), mail = $("mail").value.trim();
+  const miss = [!klant && "klantnaam", !host(site) && "website", !mail && "e-mail consultant", !st.gid && "gecontroleerd tabblad (stap 3)"].filter(Boolean);
+  if (miss.length) return say("gomsg", "Nog nodig: " + miss.join(", ") + ".", "warn");
+  if (rows.some(r => host(r.Website) === host(site) && r.Actief === "Ja")) return say("gomsg", "Deze website staat al onder toezicht. Zie Mijn klanten.", "warn");
+  const btn = $("go"); btn.disabled = true; say("gomsg", "");
+  const prog = $("prog"); prog.innerHTML = "";
+  const step = (t, kind) => { const li = document.createElement("li"); li.className = "chip " + (kind || ""); li.textContent = t; prog.appendChild(li); };
+  const ids = new Set(rows.map(r => r.ID)); let id = slug(host(site)), n = 2; while (ids.has(id)) id = slug(host(site)) + "-" + n++;
+  const sa = settings.service_account_email; let intern = "";
+  try {
+    const f = await call(S.drive, "create_file", {title: `SEO-wachter intern · ${klant}`, contentMimeType: "application/vnd.google-apps.spreadsheet", ...(settings.intern_map_id ? {parentId: settings.intern_map_id} : {})});
+    intern = f.id; step("Intern werkbestand aangemaakt", "ok");
+  } catch (e) { step("Intern werkbestand niet aangemaakt: " + errText(e), "warn"); }
+  if (sa) {
+    for (const [fid, what] of [[intern, "Intern werkbestand"], [st.sheetId, "Klantsheet"]]) {
+      if (!fid) continue;
+      try { await call(S.drive, "share_file", {fileId: fid, emailAddress: sa, role: "writer"}); step(`${what} gedeeld met de wachter`, "ok"); }
+      catch (e) { step(`${what}: deel hem zelf als Bewerker met ${sa}`, "warn"); }
+    }
+  }
+  const ga = $("ga").value, now = new Date().toISOString().slice(0, 16).replace("T", " ");
+  const rec = {"ID": id, "Klant": klant, "Website": /^https?:/.test(site) ? site : "https://" + site, "Consultant": $("cons").value.trim(), "Consultant e-mail": mail,
+    "Search Console": $("gsc").value, "GA4 property": ga, "Klantsheet ID": st.sheetId, "Klanttab ID": st.gid, "Klanttab": st.tab,
+    "Intern werkbestand ID": intern, "Slack-kanaal": st.slackName, "Slack-kanaal ID": st.slackId,
+    "Modus": document.querySelector("input[name=modus]:checked").value, "Direct naar klant": AUTO, "Vaste pagina's": "/", "Actief": "Ja", "Aangemaakt": now};
+  try {
+    await call(S.sheets, "append_values", {spreadsheetId: REG, range: "Klanten!A1", values: [COLS.map(c => rec[c] || "")]});
+    step("Klant aangemeld bij de SEO-wachter", "ok");
+    say("gomsg", `${klant} staat onder toezicht. Binnen het uur zie je onder Mijn klanten of alle koppelingen werken.`, "ok");
+    mcp.invalidate(S.sheets, "get_values").catch(() => {});
+    $("f").reset(); st.sheetId = st.gid = st.slackId = st.slackName = ""; $("chs").innerHTML = ""; say("sheetmsg", ""); fillGsc(); fillGa(); prefillMe();
+  } catch (e) { say("gomsg", "Aanmelden mislukt: " + errText(e) + " Er is nog niets geactiveerd; probeer het opnieuw.", "warn"); }
+  btn.disabled = false;
+}
+
+const okish = v => v === "OK";
+function chip(label, v){
+  if (!v) return `<span class="chip">${esc(label)}: wordt getest</span>`;
+  return `<span class="chip ${okish(v) ? "ok" : v === "Niet ingesteld" ? "" : "warn"}" title="${esc(v)}">${esc(label)}: ${esc(okish(v) ? "OK" : v)}</span>`;
+}
+function renderList(){
+  const mine = $("mine").checked && myEmail;
+  const shown = rows.filter(r => !mine || (r["Consultant e-mail"] || "").toLowerCase() === myEmail.toLowerCase());
+  if (!shown.length) { $("list").innerHTML = `<div class="card empty">${mine ? "Je hebt nog geen klanten onder toezicht." : "Nog geen klanten in het register."}</div>`; return; }
+  $("list").innerHTML = shown.map(r => {
+    const sheet = r["Klantsheet ID"] ? `https://docs.google.com/spreadsheets/d/${encodeURIComponent(r["Klantsheet ID"])}/edit#gid=${encodeURIComponent(r["Klanttab ID"] || "0")}` : "";
+    const intern = r["Intern werkbestand ID"] ? `https://docs.google.com/spreadsheets/d/${encodeURIComponent(r["Intern werkbestand ID"])}/edit` : "";
+    const active = r.Actief === "Ja";
+    return `<div class="card client"><div><h4>${esc(r.Klant)}</h4><div class="site">${esc(host(r.Website))} · ${esc(r.Consultant || r["Consultant e-mail"])}</div>
+      <div class="nums"><span><b>${esc(r["Open acties"] || "0")}</b>open acties</span><span><b>${esc(r["Te beoordelen"] || "0")}</b>te beoordelen</span></div></div>
+      <div><div class="status">${active ? chip("Search Console", r["Koppeling Search Console"]) + chip("GA4", r["Koppeling GA4"]) + chip("Klantsheet", r["Koppeling klantsheet"]) + chip("Website", r["Koppeling website"]) : `<span class="chip">Gepauzeerd</span>`}</div>
+      <p class="hint">${r["Laatste controle"] ? "Laatste controle " + esc(r["Laatste controle"]) : "Eerste controle volgt vannacht"}${r["Laatste koppelcheck"] ? " · koppelingen getest " + esc(r["Laatste koppelcheck"]) : ""}</p></div>
+      <div class="acts">${sheet ? `<a class="btn" href="${sheet}" target="_blank" rel="noopener">Klantsheet</a>` : ""}${intern ? `<a class="btn alt" href="${intern}" target="_blank" rel="noopener">Te beoordelen</a>` : ""}
+      <button type="button" class="btn alt" data-row="${r._row}" data-on="${active ? "Nee" : "Ja"}">${active ? "Pauzeren" : "Hervatten"}</button></div></div>`;
+  }).join("");
+}
+async function toggle(btn){
+  btn.disabled = true;
+  try { await call(S.sheets, "update_values", {spreadsheetId: REG, range: `Klanten!S${btn.dataset.row}`, values: [[btn.dataset.on]]}); await mcp.invalidate(S.sheets, "get_values").catch(() => {}); }
+  catch (e) { say("listmsg", errText(e), "warn"); btn.disabled = false; }
+}
+function watchRegister(){
+  mcp.watchTool(S.sheets, "get_values", {spreadsheetId: REG, range: "Klanten!A1:AB1000"}, ev => {
+    if (ev.type === "error") {
+      if (["needs_reauth", "server_not_connected", "blocked_by_policy", "approval_required", "not_in_manifest"].includes(ev.error.code)) rows = [];
+      say("listmsg", errText(ev.error), "warn"); renderList(); return;
+    }
+    const v = pay(ev.result).values || [];
+    const head = v[0] || COLS;
+    rows = v.slice(1).map((r, i) => Object.fromEntries([["_row", i + 2], ...head.map((h, j) => [h, r[j] || ""])])).filter(r => r.ID);
+    say("listmsg", ""); renderList();
+  }, {refetchInterval: 60000});
+}
+
+async function prefillMe(){
+  try {
+    const u = window.claude ? await window.claude.use("user") : null; if (!u) return;
+    const me = await u.me();
+    if (me?.name && !$("cons").value) $("cons").value = me.name;
+    if (me?.email) { myEmail = me.email; if (!$("mail").value) $("mail").value = me.email; }
+  } catch {}
+}
+
+function tab(which){
+  const isNew = which === "new";
+  $("t-new").setAttribute("aria-selected", isNew); $("t-list").setAttribute("aria-selected", !isNew);
+  $("v-new").hidden = !isNew; $("v-list").hidden = isNew;
+  history.replaceState(null, "", isNew ? location.pathname : "#klanten");
+}
+$("t-new").onclick = () => tab("new"); $("t-list").onclick = () => tab("list");
+if (location.hash === "#klanten") tab("list");
+$("site").addEventListener("change", () => { fillGsc(); fillGa(); });
+$("gsc").onchange = $("ga").onchange = updateLinks;
+$("chk").onclick = checkSheet; $("url").addEventListener("change", checkSheet); $("mk").onclick = makeTab;
+$("sbtn").onclick = searchSlack; $("sq").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); searchSlack(); } });
+$("chs").onclick = e => { const b = e.target.closest("button"); if (!b) return; st.slackId = b.dataset.id; st.slackName = b.dataset.name; for (const x of $("chs").children) x.setAttribute("aria-pressed", x === b); };
+$("cp").onclick = async () => { try { await navigator.clipboard.writeText($("sa").textContent); $("cp").textContent = "Gekopieerd"; setTimeout(() => $("cp").textContent = "Kopieer", 1500); } catch {} };
+$("mine").onchange = renderList;
+$("list").onclick = e => { const b = e.target.closest("button[data-row]"); if (b) toggle(b); };
+$("f").addEventListener("submit", submit);
+updateLinks();
+
+(async () => {
+  prefillMe();
+  mcp = window.claude ? await window.claude.use("mcp") : null;
+  if (!mcp) { $("nomcp").hidden = false; $("go").disabled = true; $("list").innerHTML = `<div class="card empty">Open deze pagina in Claude om je klanten te zien.</div>`; return; }
+  await loadSettings();
+  watchRegister();
+  loadSources();
+})();
+}
+</script>
+</body>
+</html>
