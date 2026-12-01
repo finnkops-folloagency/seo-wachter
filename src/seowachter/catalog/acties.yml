@@ -1,0 +1,196 @@
+# Follo actiekaarten: de vertaling van technische bevinding naar actie in klanttaal.
+# Dit is de kennisbank van het bureau. Verbeter hier de tekst, en alle klanten profiteren.
+#
+# velden:
+#   titel   korte actie, begint met een werkwoord. {n} = aantal URL's, {scope} = onderdeel
+#   waarom  waarom dit ertoe doet, zonder jargon
+#   actie   wat er concreet moet gebeuren
+#   wie     Developer | Klant | Follo
+#   ernst   Info | Laag | Middel | Hoog | Kritiek (standaard, per klant te overschrijven)
+#   intern  true = nooit in de klantsheet, alleen melding aan de consultant
+
+site_onbereikbaar:
+  titel: Herstel de bereikbaarheid van de website
+  waarom: De homepage gaf bij onze controle geen werkende pagina terug. Bezoekers en Google kunnen de site dan niet bereiken.
+  actie: Controleer hosting, server en eventuele firewall. Meld aan Follo zodra het opgelost is.
+  wie: Developer
+  ernst: Kritiek
+
+homepage_noindex:
+  titel: Verwijder de noindex van de homepage
+  waarom: De homepage vraagt Google om de pagina niet op te nemen in de zoekresultaten. Blijft dit staan, dan verdwijnt de homepage uit Google.
+  actie: Verwijder de meta robots noindex of de X-Robots-Tag header van de homepage. Vaak blijft deze per ongeluk staan na een release vanaf een testomgeving.
+  wie: Developer
+  ernst: Kritiek
+
+robots_blokkeert_alles:
+  titel: Haal de blokkade voor zoekmachines uit robots.txt
+  waarom: Het robots.txt-bestand verbiedt zoekmachines de hele website te bezoeken. Nieuwe en gewijzigde pagina's worden dan niet meer opgepikt.
+  actie: 'Verwijder de regel "Disallow: /" voor alle crawlers of voor Googlebot. Dit gebeurt vaak per ongeluk bij livegang vanaf staging.'
+  wie: Developer
+  ernst: Kritiek
+
+robots_onbereikbaar:
+  titel: Zorg dat robots.txt correct laadt
+  waarom: Robots.txt geeft een serverfout. Google kan het crawlen van de site dan tijdelijk stilleggen.
+  actie: Zorg dat /robots.txt een 200 teruggeeft (of 404 als er bewust geen bestand is), nooit een 5xx.
+  wie: Developer
+  ernst: Hoog
+
+robots_gewijzigd:
+  titel: Robots.txt is gewijzigd
+  waarom: Een wijziging in robots.txt kan bedoeld zijn, maar ook per ongeluk delen van de site blokkeren.
+  actie: Consultant controleert de wijziging en bespreekt deze zo nodig met de klant.
+  wie: Follo
+  ernst: Hoog
+  intern: true
+
+ai_crawlers_geblokkeerd:
+  titel: Bepaal of AI-zoekmachines de site mogen lezen
+  waarom: Robots.txt blokkeert een of meer AI-crawlers ({scope}). De site kan dan minder zichtbaar zijn in AI-antwoorden zoals ChatGPT en Google AI Overviews.
+  actie: Bespreek met Follo of deze blokkade bewust is. Zo niet, verwijder de betreffende regels.
+  wie: Klant
+  ernst: Laag
+
+sitemap_onbereikbaar:
+  titel: Herstel de XML-sitemap
+  waarom: De sitemap ({scope}) is niet bereikbaar. Google vindt nieuwe pagina's dan trager.
+  actie: Zorg dat de sitemap een 200 teruggeeft en via robots.txt en Search Console bekend is.
+  wie: Developer
+  ernst: Hoog
+
+sitemap_ongeldig:
+  titel: Repareer de opbouw van de XML-sitemap
+  waarom: De sitemap ({scope}) is geen geldige XML en kan door Google niet gelezen worden.
+  actie: Controleer de sitemap-generator van het CMS en valideer het bestand.
+  wie: Developer
+  ernst: Hoog
+
+sitemap_daling:
+  titel: Controleer waarom de sitemap ineens veel minder pagina's bevat
+  waarom: Het aantal URL's in de sitemap is sterk gedaald ({scope}). Dat wijst vaak op een fout in de sitemap of op pagina's die per ongeluk offline zijn gehaald.
+  actie: Controleer of de daling klopt met bewust verwijderde pagina's. Zo niet, herstel de sitemap-generator.
+  wie: Developer
+  ernst: Hoog
+
+sitemap_niet_200:
+  titel: Haal {n} niet-werkende of doorgestuurde URL's uit de sitemap
+  waarom: De sitemap bevat URL's die een foutmelding of een doorverwijzing geven. Google verspilt daar crawlbudget aan en vertrouwt de sitemap minder.
+  actie: Neem alleen URL's op die een 200 teruggeven. Zie de voorbeeld-URL's; de volledige lijst staat in het tabblad Details.
+  wie: Developer
+  ernst: Middel
+
+sitemap_noindex:
+  titel: Haal {n} noindex-pagina's uit de sitemap
+  waarom: De sitemap vraagt Google pagina's te indexeren die zelf zeggen dat ze niet geïndexeerd mogen worden. Dat zijn tegenstrijdige signalen.
+  actie: Verwijder deze URL's uit de sitemap, of haal de noindex weg als de pagina's wél gevonden moeten worden.
+  wie: Developer
+  ernst: Middel
+
+sitemap_canonical_elders:
+  titel: Neem alleen canonieke URL's op in de sitemap ({n} afwijkend)
+  waarom: Deze URL's in de sitemap verwijzen met een canonical naar een andere pagina. De sitemap hoort alleen de voorkeursversie te bevatten.
+  actie: Vervang de URL's door hun canonieke versie of verwijder ze uit de sitemap.
+  wie: Developer
+  ernst: Laag
+
+pagina_fout:
+  titel: Herstel {n} belangrijke pagina's die een foutmelding geven
+  waarom: Pagina's die verkeer uit Google opleveren geven nu een foutcode. Dit kost direct bezoekers en op termijn posities.
+  actie: Herstel de pagina's of zet een 301-redirect naar de best passende vervanger.
+  wie: Developer
+  ernst: Kritiek
+
+pagina_redirect:
+  titel: Controleer {n} belangrijke pagina's die nu doorverwijzen
+  waarom: Pagina's die verkeer uit Google opleveren verwijzen door naar een andere URL. Soms bedoeld, soms een fout na een release.
+  actie: Bevestig dat de redirect bewust is en naar de juiste pagina gaat. Werk interne links bij naar de nieuwe URL.
+  wie: Developer
+  ernst: Middel
+
+pagina_noindex:
+  titel: Verwijder de noindex van {n} belangrijke pagina's
+  waarom: Pagina's die verkeer uit Google opleveren vragen Google nu om ze niet meer te tonen. Ze verdwijnen dan uit de zoekresultaten.
+  actie: Verwijder de meta robots noindex of X-Robots-Tag header, tenzij dit bewust is.
+  wie: Developer
+  ernst: Kritiek
+
+pagina_canonical_elders:
+  titel: Corrigeer de canonical op {n} belangrijke pagina's
+  waarom: Deze pagina's vertellen Google dat een andere URL de voorkeursversie is. Daardoor kunnen ze uit de zoekresultaten verdwijnen.
+  actie: Laat de canonical naar de pagina zelf verwijzen, tenzij de doorverwijzing bewust is.
+  wie: Developer
+  ernst: Hoog
+
+pagina_canonical_gewijzigd:
+  titel: Controleer de gewijzigde canonical op {n} pagina's
+  waarom: Sinds de vorige controle is de canonical van deze pagina's veranderd. Dat gebeurt vaak onbedoeld bij een release.
+  actie: Consultant bevestigt dat de nieuwe canonical klopt en zet zo nodig een actie uit.
+  wie: Follo
+  ernst: Middel
+  intern: true
+
+pagina_title_ontbreekt:
+  titel: Voeg een paginatitel toe aan {n} belangrijke pagina's
+  waarom: De title is de klikbare kop in Google. Zonder title bepaalt Google zelf wat er staat, vaak slechter.
+  actie: Zorg dat elke pagina een unieke, beschrijvende title heeft.
+  wie: Developer
+  ernst: Middel
+
+pagina_traag:
+  titel: Verbeter de laadsnelheid van {n} belangrijke pagina's
+  waarom: De server doet er lang over om deze pagina's te leveren. Dat kost conversie en kan rankings drukken.
+  actie: Laat de developer serverrespons en caching van deze pagina's onderzoeken.
+  wie: Developer
+  ernst: Laag
+
+gsc_niet_geindexeerd:
+  titel: Zorg dat {n} belangrijke pagina's weer in Google staan
+  waarom: Volgens Google Search Console staan deze pagina's niet (meer) in de index. Ze kunnen dan niet gevonden worden.
+  actie: Follo analyseert de oorzaak per pagina; de reden van Google staat in het tabblad Details.
+  wie: Follo
+  ernst: Hoog
+
+gsc_canonical_afwijkend:
+  titel: Google kiest een andere voorkeurs-URL voor {n} pagina's
+  waarom: Google negeert de opgegeven canonical en kiest zelf een andere URL. Dat wijst op dubbele content of tegenstrijdige signalen.
+  actie: Follo onderzoekt de oorzaak en adviseert over interne links, redirects of content.
+  wie: Follo
+  ernst: Middel
+
+gsc_sitemap_fouten:
+  titel: Los de fouten in de sitemap op volgens Google ({scope})
+  waarom: Google meldt fouten bij het verwerken van deze sitemap.
+  actie: Bekijk de melding in Search Console onder Sitemaps en herstel het bestand.
+  wie: Developer
+  ernst: Middel
+
+gsc_sitemap_niet_gelezen:
+  titel: Google leest de sitemap niet meer ({scope})
+  waarom: Google heeft deze sitemap al lange tijd niet opgehaald. Nieuwe pagina's worden dan trager gevonden.
+  actie: Dien de sitemap opnieuw in via Search Console en controleer of hij bereikbaar is.
+  wie: Follo
+  ernst: Middel
+
+tracking_uitval:
+  titel: Herstel de meting in Google Analytics
+  waarom: Het aantal gemeten organische bezoeken is plotseling bijna verdwenen. Waarschijnlijk is de tracking kapot, waardoor resultaten niet meer gemeten worden.
+  actie: Controleer of de GA4-tag en de cookiebanner correct laden op alle pagina's.
+  wie: Developer
+  ernst: Kritiek
+
+bron_geblokkeerd:
+  titel: Onze controle wordt geblokkeerd
+  waarom: De website weigert de verzoeken van de SEO-wachter (bijvoorbeeld firewall of botbescherming). De controles van vandaag zijn daardoor onbetrouwbaar.
+  actie: Consultant vraagt de klant de SEO-wachter te whitelisten (user-agent en IP staan in de README).
+  wie: Follo
+  ernst: Hoog
+  intern: true
+
+bron_fout:
+  titel: Een databron kon niet worden uitgelezen
+  waarom: Search Console of Analytics gaf een fout ({scope}). Mogelijk is de toegang van het service account ingetrokken.
+  actie: Consultant controleert of het service account nog toegang heeft.
+  wie: Follo
+  ernst: Middel
+  intern: true
