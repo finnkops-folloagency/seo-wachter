@@ -211,6 +211,28 @@ const AUTO = "site_onbereikbaar, robots_blokkeert_alles, homepage_noindex";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pay = r => { const p = r && r.payload; return p && p.content && !Array.isArray(p.content) ? p.content : p; };
+function parseMaybe(v){ if (typeof v !== "string") return v; try { return JSON.parse(v); } catch { return v; } }
+function findAccounts(r){
+  // De GA4-koppeling kan de lijst kaal, verpakt ({result: [...]}) of als tekst teruggeven: zoek de accounts op.
+  const seeds = [r && r.payload, r && r.structuredContent, ...((r && r.content) || []).map(b => b && b.text)].map(parseMaybe);
+  const isAcc = a => a && typeof a === "object" && (a.property_summaries || a.propertySummaries);
+  const walk = (v, d) => {
+    v = parseMaybe(v);
+    if (!v || typeof v !== "object" || d > 4) return null;
+    if (Array.isArray(v)) { if (v.some(isAcc)) return v.filter(isAcc); for (const x of v) { const f = walk(x, d + 1); if (f) return f; } return null; }
+    if (isAcc(v)) return [v];
+    for (const x of Object.values(v)) { const f = walk(x, d + 1); if (f) return f; }
+    return null;
+  };
+  for (const s of seeds) { const f = walk(s, 0); if (f) return f; }
+  return [];
+}
+function describeShape(r){
+  const p = r && r.payload;
+  if (Array.isArray(p)) return `lijst met ${p.length} items`;
+  if (p && typeof p === "object") return "velden: " + Object.keys(p).slice(0, 6).join(", ");
+  return typeof p === "string" ? "tekst: " + p.slice(0, 80) : "leeg antwoord";
+}
 let mcp = null, settings = {}, gaProps = [], gscProps = [], rows = [], myEmail = "";
 const st = {sheetId:"", gid:"", tab:"", slackId:"", slackName:""};
 
@@ -263,10 +285,16 @@ async function loadSources(){
     fillGsc(); say("gscmsg", "");
   } catch (e) { $("gsc").innerHTML = `<option value="">Niet beschikbaar</option>`; say("gscmsg", errText(e), "warn"); }
   try {
-    const p = await call(S.ga, "get_account_summaries", {});
-    gaProps = (Array.isArray(p) ? p : []).flatMap(a => (a.property_summaries || []).map(x => ({
-      id: x.property.replace("properties/", ""), name: x.display_name, account: a.display_name, acct: a.account.replace("accounts/", "")})));
-    fillGa(); say("gamsg", "");
+    const r = await mcp.callTool(S.ga, "get_account_summaries", {});
+    const accounts = findAccounts(r);
+    gaProps = accounts.flatMap(a => (a.property_summaries || a.propertySummaries || []).map(x => ({
+      id: String(x.property || "").replace("properties/", ""),
+      name: x.display_name || x.displayName || x.property,
+      account: a.display_name || a.displayName || a.account || "",
+      acct: String(a.account || a.name || "").replace(/^(accountSummaries|accounts)\//, "")}))).filter(p => p.id);
+    fillGa();
+    if (gaProps.length) say("gamsg", "");
+    else say("gamsg", "Geen GA4-properties gevonden in het antwoord van de koppeling (" + describeShape(r) + "). Stuur deze melding door aan de beheerder.", "warn");
   } catch (e) { $("ga").innerHTML = `<option value="">Geen GA4</option>`; say("gamsg", errText(e), "warn"); }
 }
 
