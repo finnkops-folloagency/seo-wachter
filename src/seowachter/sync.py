@@ -192,7 +192,9 @@ def reconcile(
     return SyncResult(
         actions=sorted(by_id_actions.values(), key=_sort_key),
         review=sorted(by_id_review.values(), key=_sort_key),
-        details=details,
+        # Alleen URL's van acties die echt bij de klant staan; review- en interne bevindingen
+        # horen niet in de klantsheet (de URL's staan in "Te beoordelen" als voorbeeld).
+        details=[d for d in details if d[0] in by_id_actions],
         events=events,
         ignored_ids=ignored_ids,
         id_index=id_index,

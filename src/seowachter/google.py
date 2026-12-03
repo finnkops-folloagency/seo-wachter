@@ -29,15 +29,21 @@ class GoogleClient:
 
     @classmethod
     def from_env(cls, var: str = "GOOGLE_SERVICE_ACCOUNT_JSON") -> "GoogleClient | None":
-        raw = os.environ.get(var, "").strip()
-        if not raw:
-            return None
         from google.auth.transport.requests import AuthorizedSession
-        from google.oauth2 import service_account
 
-        info = json.loads(raw)
-        creds = service_account.Credentials.from_service_account_info(info, scopes=SCOPES)
-        return cls(AuthorizedSession(creds))
+        raw = os.environ.get(var, "").strip()
+        if raw:  # oude manier: JSON-sleutel als GitHub Secret
+            from google.oauth2 import service_account
+
+            creds = service_account.Credentials.from_service_account_info(json.loads(raw), scopes=SCOPES)
+            return cls(AuthorizedSession(creds))
+        if os.environ.get("GOOGLE_APPLICATION_CREDENTIALS"):
+            # sleutelloos: google-github-actions/auth zet dit bestand klaar via Workload Identity Federation
+            import google.auth
+
+            creds, _ = google.auth.default(scopes=SCOPES)
+            return cls(AuthorizedSession(creds))
+        return None
 
     def _call(self, method: str, url: str, **kw) -> dict:
         r = self.s.request(method, url, timeout=60, **kw)

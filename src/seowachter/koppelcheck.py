@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo
 
 from seowachter.fetch import Fetcher
 from seowachter.registry import Registry, RegistryRow
+from seowachter.sinks.sheet import SheetWorkspace
 
 OK = "OK"
 
@@ -63,6 +64,19 @@ def check_row(google, row: RegistryRow, sa_email: str, fetcher: Fetcher | None =
     except Exception as exc:
         reason = _short(exc)
         out["Koppeling klantsheet"] = f"Deel de sheet met {who} (Bewerker)" if reason in ("Geen toegang", "Niet gevonden") else reason
+    if out.get("Koppeling klantsheet") == OK:
+        # Lezen is niet genoeg: test ook schrijven door de tabbladen klaar te zetten.
+        # Zo ziet de consultant direct na de onboarding de kolommen in de klantsheet staan.
+        try:
+            SheetWorkspace(google, cfg.sheet_id, cfg.sheet_tab_id, cfg.intern_sheet_id)
+        except ValueError as exc:
+            out["Koppeling klantsheet"] = str(exc)
+        except Exception as exc:
+            reason = _short(exc)
+            out["Koppeling klantsheet"] = (
+                f"{who} kan lezen maar niet schrijven: deel klantsheet en intern werkbestand als Bewerker"
+                if reason in ("Geen toegang", "Niet gevonden") else reason
+            )
 
     f = fetcher or Fetcher(cfg.user_agent_suffix)
     page = f.page(cfg.base_url + "/")

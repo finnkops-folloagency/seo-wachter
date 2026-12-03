@@ -20,6 +20,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from seowachter import installatie
 from seowachter.config import ClientConfig, load_all, load_client
 from seowachter.google import GoogleClient
 from seowachter.runner import run_client
@@ -30,24 +31,42 @@ from seowachter.sync import ST_ACCEPTED, ST_FIXED
 
 
 def _register_id() -> str:
-    rid = os.environ.get("REGISTER_SHEET_ID", "").strip()
+    rid = installatie.load()["register_sheet_id"]
     if not rid:
-        raise SystemExit("REGISTER_SHEET_ID is niet ingesteld")
+        raise SystemExit("register_sheet_id ontbreekt in installatie.yml")
     return rid
 
 
 def _google() -> GoogleClient:
     g = GoogleClient.from_env()
     if not g:
-        raise SystemExit("GOOGLE_SERVICE_ACCOUNT_JSON is niet ingesteld")
+        raise SystemExit("Geen toegang tot Google: draai setup/installeer.sh en vul installatie.yml")
     return g
+
+
+_SLACK: dict[str, str] = {}
+
+
+def _slack_token() -> str:
+    """Slack-token uit de omgeving of uit het tabblad Geheimen van de beheersheet."""
+    if "t" not in _SLACK:
+        token = os.environ.get("SLACK_BOT_TOKEN", "")
+        beheer = installatie.load()["beheer_sheet_id"]
+        if not token and beheer:
+            try:
+                rows = _google().sheets_get(beheer, "'Geheimen'!A2:B20")
+                token = {r[0]: (r[1] if len(r) > 1 else "") for r in rows if r}.get("slack_bot_token", "")
+            except Exception as exc:
+                print(f"  ! beheersheet niet leesbaar: {str(exc)[:120]}")
+        _SLACK["t"] = token.strip()
+    return _SLACK["t"]
 
 
 def _notify(cfg: ClientConfig, report, local: bool, no_slack: bool) -> None:
     msg = slack.build_message(cfg, report.events, report.errors)
     if not msg:
         return
-    token = os.environ.get("SLACK_BOT_TOKEN", "")
+    token = "" if (local or no_slack) else _slack_token()
     if not (local or no_slack):
         if token and cfg.slack_channel_id:
             slack.send_bot(token, cfg.slack_channel_id, msg)
@@ -81,6 +100,7 @@ def run_config(cfg: ClientConfig, local: str | None = None, no_slack: bool = Fal
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="seowachter")
     sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("installatie", help="controleer installatie.yml en geef waarden door aan GitHub Actions")
     sub.add_parser("register-ids")
     rid = sub.add_parser("run-id")
     rid.add_argument("id")
@@ -100,6 +120,20 @@ def main(argv: list[str] | None = None) -> int:
         for cfg in clients:
             print(f"ok  {cfg.slug:25} {cfg.site}  mode={cfg.mode}")
         print(f"{len(clients)} klant(en) geldig")
+        return 0
+
+    if args.cmd == "installatie":
+        cfg = installatie.load()
+        todo = installatie.missing()
+        out = os.environ.get("GITHUB_OUTPUT")
+        if out:
+            with open(out, "a", encoding="utf-8") as fh:
+                fh.write(f"provider={cfg['workload_identity_provider']}\n")
+                fh.write(f"service_account={cfg['service_account_email']}\n")
+        if todo:
+            print("::error::Installatie niet af. Ontbreekt in installatie.yml: " + "; ".join(todo))
+            return 1
+        print("Installatie compleet")
         return 0
 
     if args.cmd == "run":
