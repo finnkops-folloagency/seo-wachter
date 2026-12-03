@@ -49,6 +49,7 @@ def test_mislukte_release_review_modus(site, tmp_path):
     assert "Verwijder de noindex van de homepage" in titles
     assert "Robots.txt is gewijzigd" in titles  # interne melding voor de consultant
     assert ws.read("Acties") == []  # in review-modus komt niets ongefilterd bij de klant
+    assert ws.read("Details") == []  # ook de URL's niet
     assert any(e.kind == "review" and e.severity.label == "Kritiek" for e in report.events)
 
 

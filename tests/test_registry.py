@@ -115,3 +115,33 @@ def test_koppelcheck_schrijft_begrijpelijke_status(site):
     koppelcheck.run(g, "reg")
     assert Registry(g, "reg").rows()[0].values["Koppeling Search Console"] == "OK"
     assert koppelcheck.run(g, "reg") == 0  # alles OK: het uurlijkse rondje slaat deze klant over
+
+class ReadOnlyGoogle(FakeGoogle):
+    """Service account kan de klantsheet lezen (bv. via 'iedereen met de link') maar niet schrijven."""
+
+    def sheets_put(self, sid, rng, v):
+        if sid == "klant":
+            raise RuntimeError("403 The caller does not have permission")
+        return super().sheets_put(sid, rng, v)
+
+    def sheets_batch_update(self, sid, r):
+        if sid == "klant":
+            raise RuntimeError("403 The caller does not have permission")
+        return super().sheets_batch_update(sid, r)
+
+
+def test_koppelcheck_ziet_alleen_leesrechten(site):
+    book = register_book([{"ID": "k", "Klant": "K", "Website": site.base, "Klantsheet ID": "klant", "Actief": "Ja"}])
+    g = ReadOnlyGoogle({"reg": book, "klant": FakeSheets()})
+    koppelcheck.run(g, "reg")
+    v = Registry(g, "reg").rows()[0].values
+    assert "niet schrijven" in v["Koppeling klantsheet"]
+
+
+def test_koppelcheck_zet_tabbladen_klaar(site):
+    book = register_book([{"ID": "k", "Klant": "K", "Website": site.base, "Klantsheet ID": "klant", "Actief": "Ja"}])
+    klant = FakeSheets()
+    g = FakeGoogle({"reg": book, "klant": klant})
+    koppelcheck.run(g, "reg")
+    assert Registry(g, "reg").rows()[0].values["Koppeling klantsheet"] == "OK"
+    assert klant.tabs["Acties"][0][0] == "ID"  # kolommen staan er direct na de onboarding
