@@ -1,0 +1,22 @@
+name: SEO-wachter opzetten
+description: Python, de wachter zelf en sleutelloos inloggen bij Google op basis van installatie.yml
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+        cache: pip
+    - run: pip install .
+      shell: bash
+    - id: inst
+      name: Installatie controleren
+      run: seowachter installatie
+      shell: bash
+    - name: Inloggen bij Google (zonder opgeslagen sleutel)
+      if: steps.inst.outputs.provider != ''
+      uses: google-github-actions/auth@v2
+      with:
+        workload_identity_provider: ${{ steps.inst.outputs.provider }}
+        service_account: ${{ steps.inst.outputs.service_account }}
