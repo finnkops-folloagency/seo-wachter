@@ -6,8 +6,8 @@
 register_sheet_id: "1xywUA5CF3k1e6xtr6I8MmtaKYVzJTvrEWQ3ADhrQEyY"
 
 # Uitvoer van setup/installeer.sh (Google Cloud Shell, één keer):
-service_account_email: ""
-workload_identity_provider: ""
+service_account_email: "seo-wachter@follo-planner.iam.gserviceaccount.com"
+workload_identity_provider: "projects/631039866491/locations/global/workloadIdentityPools/github/providers/seo-wachter"
 
 # Optioneel: beheersheet met tabblad "Geheimen" (Sleutel | Waarde), bv. slack_bot_token.
 # Alleen delen met het service account en de beheerder, NIET met consultants.
