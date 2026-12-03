@@ -1,0 +1,23 @@
+name: Workflows actief houden
+
+# GitHub zet geplande workflows in een publieke repo uit na 60 dagen zonder activiteit.
+# Dan stopt de wachter zonder dat iemand het merkt. Deze workflow zet ze elke maand weer aan.
+on:
+  schedule:
+    - cron: "23 3 1 * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Geplande workflows inschakelen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for wf in dagelijks.yml koppelcheck.yml keepalive.yml; do
+            gh api -X PUT "repos/${{ github.repository }}/actions/workflows/$wf/enable" && echo "$wf actief"
+          done

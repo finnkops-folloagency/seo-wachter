@@ -1,5 +1,8 @@
 name: Dagelijkse SEO-controle
 
+# Geen secrets of variables nodig: alles staat in installatie.yml en GitHub logt
+# sleutelloos in bij Google. Ontbreekt er iets, dan faalt de run met een duidelijke melding
+# in plaats van zichzelf stil over te slaan.
 on:
   schedule:
     - cron: "17 4 * * *"   # 05:17 / 06:17 Nederlandse tijd; niet op het hele uur i.v.m. drukte bij GitHub
@@ -13,23 +16,22 @@ concurrency:
   group: dagelijks
   cancel-in-progress: false
 
+permissions:
+  contents: read
+  id-token: write   # nodig voor sleutelloos inloggen bij Google
+
 env:
+  # Alleen voor bestaande installaties met een JSON-sleutel; mag leeg blijven.
   GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
-  REGISTER_SHEET_ID: ${{ vars.REGISTER_SHEET_ID }}
 
 jobs:
   klanten:
-    if: vars.REGISTER_SHEET_ID != ''
     runs-on: ubuntu-latest
     outputs:
       lijst: ${{ steps.lijst.outputs.lijst }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: pip
-      - run: pip install .
+      - uses: ./.github/actions/opzetten
       - name: Koppelingen van alle klanten controleren
         run: seowachter koppelcheck --alles
       - id: lijst
@@ -54,13 +56,8 @@ jobs:
         klant: ${{ fromJSON(needs.klanten.outputs.lijst) }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: pip
-      - run: pip install .
+      - uses: ./.github/actions/opzetten
       - name: Controle draaien
         env:
-          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
           KLANT: ${{ matrix.klant }}
         run: seowachter run-id "$KLANT"
