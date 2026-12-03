@@ -399,6 +399,16 @@ function chip(label, v){
   if (!v) return `<span class="chip">${esc(label)}: wordt getest</span>`;
   return `<span class="chip ${okish(v) ? "ok" : v === "Niet ingesteld" ? "" : "warn"}" title="${esc(v)}">${esc(label)}: ${esc(okish(v) ? "OK" : v)}</span>`;
 }
+// Een wachter die stilvalt zegt niets; daarom hier zichtbaar maken als de nachtelijke controle
+// mislukt of al meer dan 36 uur niet gedraaid heeft.
+function hoursSince(t){ const d = new Date(String(t || "").slice(0, 16).replace(" ", "T")); return isNaN(d) ? null : (Date.now() - d) / 36e5; }
+function health(r){
+  const last = r["Laatste controle"] || "";
+  if (/mislukt/i.test(last)) return `<span class="chip warn" title="${esc(last)}">Controle mislukt</span>`;
+  const h = last ? hoursSince(last) : hoursSince(r.Aangemaakt);
+  if (h != null && h > 36) return `<span class="chip warn">${last ? "Controle loopt niet meer" : "Nog geen controle gedraaid"}: meld het bij de beheerder</span>`;
+  return "";
+}
 function renderList(){
   const mine = $("mine").checked && myEmail;
   const shown = rows.filter(r => !mine || (r["Consultant e-mail"] || "").toLowerCase() === myEmail.toLowerCase());
@@ -410,7 +420,7 @@ function renderList(){
     return `<div class="card client"><div><h4>${esc(r.Klant)}</h4><div class="site">${esc(host(r.Website))} · ${esc(r.Consultant || r["Consultant e-mail"])}</div>
       <div class="nums"><span><b>${esc(r["Open acties"] || "0")}</b>open acties</span><span><b>${esc(r["Te beoordelen"] || "0")}</b>te beoordelen</span></div></div>
       <div><div class="status">${active ? chip("Search Console", r["Koppeling Search Console"]) + chip("GA4", r["Koppeling GA4"]) + chip("Klantsheet", r["Koppeling klantsheet"]) + chip("Website", r["Koppeling website"]) : `<span class="chip">Gepauzeerd</span>`}</div>
-      <p class="hint">${r["Laatste controle"] ? "Laatste controle " + esc(r["Laatste controle"]) : "Eerste controle volgt vannacht"}${r["Laatste koppelcheck"] ? " · koppelingen getest " + esc(r["Laatste koppelcheck"]) : ""}</p></div>
+      ${active ? health(r) : ""}<p class="hint">${r["Laatste controle"] ? "Laatste controle " + esc(r["Laatste controle"]) : "Eerste controle volgt vannacht"}${r["Laatste koppelcheck"] ? " · koppelingen getest " + esc(r["Laatste koppelcheck"]) : ""}</p></div>
       <div class="acts">${sheet ? `<a class="btn" href="${sheet}" target="_blank" rel="noopener">Klantsheet</a>` : ""}${intern ? `<a class="btn alt" href="${intern}" target="_blank" rel="noopener">Te beoordelen</a>` : ""}
       <button type="button" class="btn alt" data-row="${r._row}" data-on="${active ? "Nee" : "Ja"}">${active ? "Pauzeren" : "Hervatten"}</button></div></div>`;
   }).join("");
