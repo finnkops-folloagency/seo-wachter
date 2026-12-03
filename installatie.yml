@@ -1,0 +1,14 @@
+# Installatie van de SEO-wachter. Eenmalig ingevuld door de beheerder; consultants raken dit nooit aan.
+# Dit bestand bevat GEEN geheimen: zonder deelrechten kan niemand de sheets openen,
+# en GitHub logt zonder opgeslagen sleutel in bij Google (Workload Identity Federation).
+
+# Het register waar de wizard klanten in zet (zelfde ID als REG in wizard/index.html).
+register_sheet_id: "1xywUA5CF3k1e6xtr6I8MmtaKYVzJTvrEWQ3ADhrQEyY"
+
+# Uitvoer van setup/installeer.sh (Google Cloud Shell, één keer):
+service_account_email: ""
+workload_identity_provider: ""
+
+# Optioneel: beheersheet met tabblad "Geheimen" (Sleutel | Waarde), bv. slack_bot_token.
+# Alleen delen met het service account en de beheerder, NIET met consultants.
+beheer_sheet_id: ""

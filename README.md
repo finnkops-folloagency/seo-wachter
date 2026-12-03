@@ -73,20 +73,19 @@ Wat de statussen betekenen:
 
 ## Eenmalige installatie (beheerder)
 
-1. **Google Cloud-project van Follo:**
-   1. Zet de **Search Console API**, de **Analytics Data API** en de **Sheets API** aan.
-   2. Maak een **service account** aan en download de JSON-sleutel.
-2. **Register:**
-   1. Deel het bestand `SEO-wachter register` als *Bewerker* met het service account.
-   2. Vul het e-mailadres van het service account in op het tabblad `Instellingen`.
-   3. Deel de map `Follo SEO-wachter` als *Bewerker* met de consultants, zodat de wizard daar werkbestanden kan aanmaken.
-3. **GitHub** (Settings, Secrets and variables, Actions):
-   - secret `GOOGLE_SERVICE_ACCOUNT_JSON`: de inhoud van de JSON-sleutel;
-   - variable `REGISTER_SHEET_ID`: het ID van het register;
-   - secret `SLACK_BOT_TOKEN`: het token van de Follo Slack-app met recht `chat:write`. Consultants nodigen de bot uit in hun kanaal.
-4. **Wizard:** deel het artifact *SEO-wachter instellen* met de organisatie. Consultants moeten de Google Sheets-, Google Drive-, Search Console-, Google Analytics- en Slack-connectoren aan hebben staan in Claude.
+Niemand hoeft in GitHub secrets of variables in te stellen. Alles staat in `installatie.yml`, en daar staan geen geheimen in.
 
-Zolang de variable `REGISTER_SHEET_ID` niet is ingesteld, slaan de workflows zichzelf over.
+1. **Google Cloud** (één commando, in de gratis Google Cloud Shell):
+   ```bash
+   bash setup/installeer.sh <gcp-project-id> <github-eigenaar/repo> [bestaand-service-account]
+   ```
+   Het script zet de API's aan en laat GitHub zonder opgeslagen sleutel inloggen (Workload Identity Federation). Geef het bestaande service account mee als klanten dat adres al hebben toegevoegd.
+2. **`installatie.yml`:** plak de twee regels die het script toont en commit. Het register-ID staat er al in.
+3. **Register:** deel `SEO-wachter register` als *Bewerker* met het service account en vul het adres in op het tabblad `Instellingen`. Deel de map `Follo SEO-wachter` als *Bewerker* met de consultants.
+4. **Slack (optioneel):** maak een beheersheet met tabblad `Geheimen` (kolommen *Sleutel* en *Waarde*), regel `slack_bot_token`. Deel hem **alleen** met het service account en jezelf, en zet het ID bij `beheer_sheet_id` in `installatie.yml`.
+5. **Wizard:** deel het artifact *SEO-wachter instellen* met de organisatie. Consultants moeten de Google Sheets-, Google Drive-, Search Console-, Google Analytics- en Slack-connectoren aan hebben staan in Claude.
+
+Is de installatie niet af, dan faalt de run met een melding die zegt wat er ontbreekt. Hij slaat zichzelf nooit meer stil over.
 
 ## Lokaal proefdraaien
 
